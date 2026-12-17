@@ -1,0 +1,28 @@
+# Tasmota Controller
+A very simple controller for Tasmota smart switches (WIP)
+
+## Background
+
+My smart switches are in a network inaccessible to the LAN. I could run homeassistant on the server, but on the resource constrained platform I run services on (1GB RAM), it's operation came with frequent OOM crashes. Given that it was only necessary to run one automation, I felt that a Python script running on the server would be more suitable.
+
+## Usage
+
+There is no precompiled package available at the moment. This is currently a proof of concept. To run it, clone the repo, run `pip install -r requirements.txt` and `py main.py`.
+
+On the first start, it'll ask you to add a device. Follow its instructions.
+
+## Future Plans
+* Allow deleting switches
+* Connectivity checks & proper handling of network errors
+* Real-time metrics
+* A Web UI (implemented with sanic?). The CLI will likely remain.
+* Basic Automations (management of Tasmota timers and weather integrations are currently planned)
+* Energy Statistics (Unlikely)
+
+## Notes
+
+* This software has been written to target single switched power-metering capable outlets
+* Enabling HTTP API is preferred, but optional
+* Statistics are not tracked at the moment. Passwords are stored in plaintext in the database
+* Tested with Tasmota 16.0.0
+
