@@ -11,7 +11,6 @@ def init(add = None):
     cur.execute("CREATE TABLE IF NOT EXISTS device(location PRIMARY KEY UNIQUE, username, password)")
     con.commit()
 
-
     setup = cur.execute("SELECT count(*) FROM (select 1 from device limit 1)").fetchone()
     if not add and setup[0] > 0:
         con.close()
@@ -40,9 +39,47 @@ def init(add = None):
     con.close()
     main()
 
+def delete():
+    con = sqlite3.connect("devices.db")
+    cur = con.cursor()
+
+    print("Which device would you like to delete?")
+    for idx, row in enumerate(cur.execute("SELECT * FROM device")):
+        print(f"Device {idx+1} @ {row[0]}")
+    
+    selection = input(f"Possible options, [1-{idx+1}], [B] Back: " ).strip()
+
+    if selection.casefold() == "b":
+        print('\x1b[2J')
+        return main()
+    elif (selection.isdigit() and int(selection)) and int(selection) <= idx+1:
+        selection = int(selection)
+
+    print(f"Are you sure you want to delete Device {selection}?")
+    for idx, row in enumerate(cur.execute("SELECT * FROM device")):
+        if idx != selection-1:
+            continue
+        if idx == selection-1:
+            print(row[0])
+            print("[N] No, [Y] Yes")
+            sel = input().strip()
+            if sel.casefold() == "n":
+                print('\x1b[2J')
+                return main()
+            if sel.casefold() == "y":
+                print(row[0])
+                cur.execute("DELETE FROM device WHERE location=?",(row[0],))
+                print('\x1b[2J')
+                con.commit()
+                con.close()
+                return main()
+            break
+
+    con.close()
+    print('\x1b[2J')
+    return main()
 
 def main():
-
     con = sqlite3.connect("devices.db")
     cur = con.cursor()
 
@@ -50,12 +87,21 @@ def main():
     for idx, row in enumerate(cur.execute("SELECT * FROM device")):
         print(f"Device {idx+1} @ {row[0]}")
     
-    selection = input(f"Possible options, [1-{idx+1}], Add [A]: " ).strip()
+    selection = input(f"Possible options, [1-{idx+1}], [A] Add, [D] Delete, [Q] Quit: " ).strip()
 
-    if selection.casefold() != "a":
-        selection = int(selection)
-    elif selection.casefold() == "a":
+    if selection.casefold() == "a":
         return init("add")
+    elif selection.casefold() == "q":
+        return exit()
+    elif selection.casefold() == "d":
+        con.close()
+        return delete() 
+    elif (selection.isdigit() and int(selection)) and int(selection) <= idx+1:
+        selection = int(selection)
+    else:
+        print('\x1b[2J')
+        print("Invalid option: ", selection)
+        return main();
 
     # There has to be a better way to do this haha
     print(f"Device {selection}: ")
@@ -69,8 +115,10 @@ def main():
             sel = input().strip()
             if sel.casefold() == "p":
                 togglePower(*row)
-                main()
+                print('\x1b[2J')
+                return main()
             if sel.casefold() == "b":
-                main()
+                print('\x1b[2J')
+                return main()
             break
 init()

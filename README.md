@@ -12,7 +12,6 @@ There is no precompiled package available at the moment. This is currently a pro
 On the first start, it'll ask you to add a device. Follow its instructions. At the moment, it can query power statistics and its current state.
 
 ## Future Plans
-* Allow deleting switches
 * Connectivity checks & proper handling of network errors
 * Real-time metrics
 * A Web UI (implemented with sanic?). The CLI will likely remain.
