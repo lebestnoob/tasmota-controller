@@ -1,0 +1,42 @@
+{% extends 'index.html' %}
+{% block content %}
+ <a href="/">Control Devices</a>
+{% if devices %}
+<table>
+        <thead>
+            <tr>
+                <th>Location</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in devices %}
+            <tr>
+                <td>{{ d.location }}</td>
+                <td>
+                    <form name="toggle" action="{{ url_for('delete_device') }}" method="post">
+                        <input type="hidden" name="location" value="{{ d.encodedURI }}">
+                        <button>Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        {% else %}
+            <p>No devices configured yet.</p>
+        {% endif %}
+    </table>
+
+    <h3>Add Devices</h3>
+    <form name="add" action="{{ url_for('add_device') }}"" method="post">
+        <label>Location</label>
+        <input name="location" type="text" label="Location" required><p></p>
+        <label>Username</label>
+        <input name="username" type="text" label="User" placeholder="admin" value="admin"><p></p>
+        <label>Password (leave blank if none)</label>
+        <input name="password" type="text" label="Password" ><p></p>
+        <label>Replace if exists</label>
+        <input name="replace" type="checkbox" value=""><p></p>
+        <button>Save Device</button>
+    </form>
+{% endblock %}

@@ -1,7 +1,6 @@
 from getDeviceStats import getDeviceStats
 from togglePower import togglePower
-from deviceClass import Switch
-import sqlite3, time, curses
+import sqlite3, time
 import loginFlow
 import requests
    
@@ -25,7 +24,6 @@ def init(add = None):
         print("Authentication is required, please enter credentials.")
         username = input("Enter username, admin (default): ").strip() or "admin"
         password = input("Enter password: ").strip()
-        loginFlow(f"http://{location}", "web", username, password)
 
     try:
         cur.execute("INSERT INTO device VALUES(?, ?, ?)", (location, username, password))

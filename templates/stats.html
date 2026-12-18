@@ -1,0 +1,62 @@
+{% extends 'index.html' %}
+ 
+{% block content %}
+ <a href="/devices">Manage Devices</a>
+    {% if devices %}
+    <table>
+        <thead>
+            <tr>
+                <th>Location</th>
+                <th>Power (W)</th>
+                <th>Current (A)</th>
+                <th>Voltage (V)</th>
+                <th>State</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in devices %}
+            <tr data-location="{{ d.location }}">
+                <td class="location">{{ d.location }}</td>
+                <td class="power">{{ d.power }}</td>
+                <td class="current">{{ d.current }}</td>
+                <td class="voltage">{{ d.voltage }}</td>
+                <td class="state">{{ d.state }}</td>
+                <td>
+                    <form name="toggle" action="{{ url_for('toggle_device') }}" method="post">
+                        <input type="hidden" name="location" value="{{ d.encodedURI }}">
+                        <button>Toggle</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        {% else %}
+            <p>No devices configured yet.</p>
+        {% endif %}
+    </table>
+    <p class="updated">Auto-updating every 5 seconds...</p>
+    <script>
+    
+   (async  () => {
+        async function pollData() {
+            const res = await fetch("{{ url_for('api_stats') }}");
+            if(!res.ok) return
+            const data = await res.json();
+            
+            for(const dev of data.devices){
+                const row = document.querySelector(`tr[data-location="${dev.location}"]`);
+                if (!row) continue;
+
+                row.querySelector(".current").textContent = dev.current;
+                row.querySelector(".voltage").textContent = dev.voltage;
+                row.querySelector(".state").textContent = dev.state;
+                row.querySelector(".power").textContent = dev.power;
+            }
+
+            document.querySelector(".updated").textContent = `Last updated at ${new Date().toLocaleTimeString()}`
+        }
+        setInterval(pollData, 5000);
+    })();
+    </script>
+{% endblock %}

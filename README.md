@@ -14,7 +14,6 @@ On the first start, it'll ask you to add a device. Follow its instructions. At t
 ## Future Plans
 * Connectivity checks & proper handling of network errors
 * Real-time metrics
-* A Web UI (implemented with sanic?). The CLI will likely remain.
 * Basic Automations (management of Tasmota timers and weather integrations are currently planned)
 * Energy Statistics (Unlikely)
 
