@@ -124,7 +124,6 @@ def timer_device():
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device where location=?", (location,)).fetchone()
     con.close()
-    timers = []
 
     if not row:
         flash(f"Device {location} was not found.", "error")
@@ -135,7 +134,9 @@ def timer_device():
         flash(f"Device {location} was not found.", "error")
         return redirect(url_for("devices"))
 
-    return render_template('timers.html', timers=timers, location=location)
+    state = timers.pop("Timers", None)
+
+    return render_template('timers.html', state=state, timers=timers, location=location)
 
 @app.get("/devices/modify_timer")
 def modify_timer_prev():
