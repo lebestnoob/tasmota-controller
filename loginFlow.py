@@ -7,7 +7,7 @@ def makeRequest(location, method, username, password):
     url = urlsplit(location)
 
     try:
-        r = requests.get(location)
+        r = requests.get(location, timeout=5)
     except requests.exceptions.ConnectionError as e:
         if "RemoteDisconnected" in str(e) and method == "http":
             print(f"Device {url.hostname} refused the connection. It is possible that the HTTP API is disabled")
