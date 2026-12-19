@@ -18,3 +18,9 @@ def togglePower(location, username, password):
         # There is a delay between the statistics being updated and the power action so there is no need to update everything immediately
         Switch().State = r.json()["POWER"]
         return Switch()
+
+def changeState(location, username, password, state):
+    baseURL = f'http://{location}/cm?cmnd=power {state}'
+    r = loginFlow(baseURL, "http", username, password)
+    Switch().State = r.json()["POWER"]
+    return Switch()

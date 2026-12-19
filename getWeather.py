@@ -2,12 +2,12 @@ import requests
 
 header = {"User-Agent": "TasmotaController/1.0.0 (+https://github.com/lebestnoob/tasmota-controller)"}
 
-def getWeather(location = None):
+def getWeather(location = None, timezone = "CET"):
     if location:
         data = getGeoCode(location)
     else:
         data = getNetworkGeoCode()
-    return fetchWeather(data)
+    return fetchWeather(data, timezone)
 
 # Tasmota timezone default is CET
 def fetchWeather(data, timezone = "CET"):

@@ -13,6 +13,7 @@ On the first start, it'll ask you to add a device. Follow its instructions. At t
 
 ## Future Plans
 * Connectivity checks & proper handling of network errors
+* Weather integration (Partial)
 * Energy Statistics (Unlikely)
 
 ## Notes

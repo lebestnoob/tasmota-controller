@@ -28,7 +28,6 @@ def modifyTimer(location, username, password, index, param = ""):
         param = ""
     baseURL = f"http://{location}/cm?cmnd=Timer{index} {param}" 
     r = loginFlow(baseURL, "http", username, password)
-
     return r.json()
 
 # Mode 1, sunrise, Mode 2 sunset, configure timezone and location!

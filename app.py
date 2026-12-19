@@ -1,8 +1,10 @@
 from flask import Flask, render_template, request, flash, redirect, url_for, jsonify
+from flask_apscheduler import APScheduler
 from getDeviceStats import getDeviceStats
-from togglePower import togglePower
+from togglePower import togglePower, changeState
 from timerControl import getTimers, modifyTimer
-from db import get_db
+from getWeather import getWeather
+from db import get_db, scheduled_db
 import urllib.parse, requests, sqlite3
 import json
 
@@ -11,7 +13,47 @@ class Config:
 
 app = Flask(__name__)
 
+    
+app.config.from_object(Config())
 app.secret_key = "change-this"
+
+scheduler = APScheduler()
+scheduler.init_app(app)
+scheduler.start()
+# Check the weather every three hours, if there is precipitation, 
+# open the DB,
+# find devices that have precipitation set to true,
+# find it's location, turn off!
+
+# FOR THE FUTURE:
+# enable a timer on the device to turn off 15 minutes before the forecasted time if any timer exists within that period
+@scheduler.task('interval', id='check_weather', hours=3, misfire_grace_time=900)
+def weather():
+    con = scheduled_db()
+    row = con.execute("SELECT * FROM scheduledTasks where precipitation=?", ("1",)).fetchone()
+    con.close()
+    if not row:
+        return
+    
+    con = scheduled_db()
+    rows = con.execute("SELECT location, precipitation, timezone, timer FROM scheduledTasks").fetchall()
+    con.close()
+
+    timezone = rows[0]["timezone"]
+
+    weather = getWeather(timezone=timezone)
+    # Don't run if there's no weather event
+    if all(value == 0.0 for value in weather["minutely_15"]["precipitation"]):
+        return
+    else:
+        for row in rows:
+            con = get_db()
+            row2 = con.execute("SELECT location, username, password FROM device where location=?", (row["location"],)).fetchone()
+            con.close()
+            
+            modifyTimer(row["location"], row2["username"], row2["password"], row["timer"][5:], '{ "Enable": 0 }')
+            changeState(row["location"], row2["username"], row2["password"], "OFF")
+            print('Weather event detected today!')
 
 @app.route("/")
 def index():
@@ -99,7 +141,7 @@ def modify_timer_prev():
     
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
-    con.commit()
+    con.close()
 
     if not location or not timer:
         return redirect(url_for("timer_device")) 
@@ -116,23 +158,24 @@ def modify_timer():
     timer = request.form.get("selection", "").strip()
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
-    con.commit()
+    con.close()
 
     data = request.form.to_dict()
 
-    precipitation = data.pop("precipitation", None)
-    timezone = data.pop("TZ", None)
+    precipitation = data.pop("precipitation", None) or ""
+    timezone = data.pop("TZ", None) or ""
+
+    if precipitation or timezone:
+        con = scheduled_db()
+        con.execute("INSERT OR REPLACE INTO scheduledTasks VALUES(?, ?, ?, ?)", (location, precipitation, timezone, timer))
+        flash(f"Saved scheduled information for {location}.", "success")
+        con.commit()
+        con.close()
 
     del data["location"]
     del data["selection"]
 
-    print(data, precipitation, timezone)
-
     selection = modifyTimer(row["location"], row["username"] or "", row["password"] or "", timer[5:], json.dumps(data))
-
-
-    # res = {key: value for key, value in request.form}
-    # print(res) 
 
     return redirect(url_for("timer_device") + "?location="+location)
 
