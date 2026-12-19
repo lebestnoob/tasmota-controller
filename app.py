@@ -97,9 +97,11 @@ def toggle_device():
         flash(f"Device {location} was not found.", "error")
         return redirect(url_for("index"))
     
-    
-    togglePower(row["location"], row["username"] or "", row["password"] or "")
-    flash(f"Toggled power on {row['location']}.", "success")    
+    try:
+        togglePower(row["location"], row["username"] or "", row["password"] or "")
+        flash(f"Toggled power on {row['location']}.", "success")    
+    except Exception as e:
+        flash(f"Unable to toggle power on {row['location']}.", "error")    
 
     return redirect(url_for("index"))
 
