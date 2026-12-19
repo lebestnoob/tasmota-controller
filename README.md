@@ -24,7 +24,6 @@ On the first start, it'll ask you to add a device. Follow its instructions. At t
 * Tested with Tasmota 16.0.0
 
 ## Timers
-* ~~Timers 1-16 need to be manually queried over the HTTP API~~ The implementation here is inefficient. I missed a command. It'll be updated at a later date
 * HTTP API must be enabled
 * The device must be properly configured with the local time zone
 * The timer functionality must be enabled beforehand. 

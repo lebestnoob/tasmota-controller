@@ -1,10 +1,6 @@
 import loginFlow
 import json
 
-location = "192.168.10.12"
-username = "admin"
-password = "password"
-
 def getTime(location, username, password):
     baseURL = f"http://{location}/cm?cmnd=Time" 
     r = loginFlow(baseURL, "http", username, password)
@@ -16,7 +12,8 @@ def getTimers(location, username, password):
     for i in range(1,17):
         baseURL = f"http://{location}/cm?cmnd=Timer{i}" 
         r = loginFlow(baseURL, "http", username, password)
-        timers.append(r.json())
+        if not isinstance(r, str):
+            timers.append(r.json())
     return timers
 
 def modifyTimer(location, username, password, index, param = ""):

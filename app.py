@@ -81,7 +81,7 @@ def index():
                 "current": "N/A",
                 "state": "Unavailable",
                 "location": row["location"],
-                "encodedURI": urllib.parse.urlencode(row["location"])
+                "encodedURI": urllib.parse.quote(row["location"])
             })
 
     return render_template('stats.html', devices=devices)
@@ -131,6 +131,9 @@ def timer_device():
         return redirect(url_for("devices"))
 
     timers = getTimers(row["location"], row["username"] or "", row["password"] or "")
+    if not timers:
+        flash(f"Device {location} was not found.", "error")
+        return redirect(url_for("devices"))
 
     return render_template('timers.html', timers=timers, location=location)
 
@@ -262,7 +265,7 @@ def api_stats():
                 "current": "N/A",
                 "state": "Unavailable",
                 "location": row["location"],
-                "encodedURI": urllib.parse.urlencode(row["location"])
+                "encodedURI": urllib.parse.quote(row["location"])
             })
 
     return jsonify({"devices": devices})
