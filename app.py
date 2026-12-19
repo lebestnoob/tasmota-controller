@@ -197,11 +197,11 @@ def add_device():
         return redirect(url_for("devices"))
     
     try:
-        r = requests.get(f"http://{location}")
+        r = requests.get(f"http://{location}", timeout=3)
         if r.status_code == 401 and not password:
             flash("Authentication is required, please enter credentials.")
             return redirect(url_for("devices"))
-        r = requests.get(f"http://{username}:{password}@{location}")
+        r = requests.get(f"http://{username}:{password}@{location}", timeout=3)
         if r.status_code == 401 and password:
             flash("Invalid credentials were provided.")
     except requests.exceptions.ConnectionError as e:
