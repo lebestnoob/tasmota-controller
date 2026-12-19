@@ -14,6 +14,10 @@
             <tr>
                 <td>{{ d.location }}</td>
                 <td>
+                    <form name="toggle" action="{{ url_for('timer_device') }}" method="get">
+                        <input type="hidden" name="location" value="{{ d.encodedURI }}">
+                        <button>Timer</button>
+                    </form>
                     <form name="toggle" action="{{ url_for('delete_device') }}" method="post">
                         <input type="hidden" name="location" value="{{ d.encodedURI }}">
                         <button>Delete</button>
@@ -28,7 +32,7 @@
     </table>
 
     <h3>Add Devices</h3>
-    <form name="add" action="{{ url_for('add_device') }}"" method="post">
+    <form name="add" action="{{ url_for('add_device') }}" method="post">
         <label>Location</label>
         <input name="location" type="text" label="Location" required><p></p>
         <label>Username</label>

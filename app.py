@@ -1,10 +1,13 @@
-from flask import Flask, render_template, request, flash, redirect, url_for,jsonify
+from flask import Flask, render_template, request, flash, redirect, url_for, jsonify
 from getDeviceStats import getDeviceStats
 from togglePower import togglePower
+from timerControl import getTimers, modifyTimer
 from db import get_db
-import urllib.parse
-import requests
-import sqlite3
+import urllib.parse, requests, sqlite3
+import json
+
+class Config:
+    SCHEDULER_API_ENABLED = True
 
 app = Flask(__name__)
 
@@ -72,6 +75,66 @@ def devices():
         })
 
     return render_template('devices.html', devices=devices)
+
+@app.route("/devices/timers")
+def timer_device():
+    location = request.args.get("location").strip()
+    con = get_db()
+    row = con.execute("SELECT location, username, password FROM device where location=?", (location,)).fetchone()
+    con.close()
+    timers = []
+
+    if not row:
+        flash(f"Device {location} was not found.", "error")
+        return redirect(url_for("devices"))
+
+    timers = getTimers(row["location"], row["username"] or "", row["password"] or "")
+
+    return render_template('timers.html', timers=timers, location=location)
+
+@app.get("/devices/modify_timer")
+def modify_timer_prev():
+    location = request.args.get("location").strip()
+    timer = request.args.get("timer").strip()
+    
+    con = get_db()
+    row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
+    con.commit()
+
+    if not location or not timer:
+        return redirect(url_for("timer_device")) 
+
+    selection = modifyTimer(row["location"], row["username"] or "", row["password"] or "", timer[5:])
+    
+    data = selection[timer]
+
+    return render_template('timer.html', selection=timer,timers=data, location=location)
+
+@app.post("/devices/modify_timer")
+def modify_timer():
+    location = request.form.get("location", "").strip()
+    timer = request.form.get("selection", "").strip()
+    con = get_db()
+    row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
+    con.commit()
+
+    data = request.form.to_dict()
+
+    precipitation = data.pop("precipitation", None)
+    timezone = data.pop("TZ", None)
+
+    del data["location"]
+    del data["selection"]
+
+    print(data, precipitation, timezone)
+
+    selection = modifyTimer(row["location"], row["username"] or "", row["password"] or "", timer[5:], json.dumps(data))
+
+
+    # res = {key: value for key, value in request.form}
+    # print(res) 
+
+    return redirect(url_for("timer_device") + "?location="+location)
 
 @app.route("/devices/add", methods=["POST"])
 def add_device():
@@ -160,3 +223,6 @@ def api_stats():
             })
 
     return jsonify({"devices": devices})
+
+if __name__ == '__main__':
+    app.run()

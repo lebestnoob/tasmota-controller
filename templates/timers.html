@@ -1,0 +1,35 @@
+{% extends 'index.html' %}
+{% block content %}
+ <a href="{{url_for('devices')}}">Manage Devices</a>
+{% if timers %}
+{% for dict_item in timers %}
+{% for key, value in dict_item.items() %}
+<h3>{{ key }}</h3>
+<table>
+    <thead>
+        <tr>
+            {% for key, value in value.items() %}
+            <th>{{ key }}</th>
+            {% endfor %}
+            <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+            {% for key, value in value.items() %}
+                <td>{{value}}</td>
+            {% endfor %}
+                <td><form name="toggle" action="{{ url_for('modify_timer_prev') }}" method="GET">
+                        <input type="hidden" name="location" value="{{ location }}">
+                        <input type="hidden" name="timer" value="{{ key }}">
+                        <button>Edit</button>
+                    </form></td>
+            </tr>
+        </tbody>
+</table>
+{% endfor %}
+{% endfor %}
+{% else %}
+    <p>No devices configured yet.</p>
+{% endif %}
+{% endblock %}
