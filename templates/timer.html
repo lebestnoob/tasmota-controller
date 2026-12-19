@@ -1,20 +1,20 @@
 {% extends 'index.html' %}
 {% block content %}
- <a href="{{url_for('timer_device')}}?location={{location}}">Manage Timers</a>
+<p class="devices-btn"><a href="{{url_for('timer_device')}}?location={{location}}">Manage Timers</a></p>
 {% if timers %}
 <h3>{{ selection }}</h3>
 <form name="add" action="{{ url_for('modify_timer') }}" method="post">
     <input type="hidden" name="location" value="{{ location }}">
     <input type="hidden" name="selection" value="{{ selection }}">
 {% for key in timers %}
-    <label>{{ key }}</label>
-    <input name="{{ key }}" type="text" value="{{ timers[key] }}" placeholder="{{ timers[key] }}"><p></p>
+    <label>{{ key }}</label> <br>
+    <input name="{{ key }}" type="text" value="{{ timers[key] }}" placeholder="{{ timers[key] }}"><br>
 {% endfor %}
     <label>Power-off during precipitation</label>
-    <input name="precipitation" type="checkbox" value="1"><p></p>
-    <label>Timezone (needed for above)</label>
-    <input name="TZ" type="text" value="CET" placeholder="CET"><p></p>
-    <button>Save Device</button>
+    <input name="precipitation" type="checkbox" value="1"><br>
+    <label>Timezone (needed for above)</label> <br>
+    <input name="TZ" type="text" value="CET" placeholder="CET"><br>
+    <button>Save timer</button>
 </form>
 {% else %}
     <p>No devices configured yet.</p>

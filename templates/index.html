@@ -4,19 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tasmota Controller</title>
-    <style>
-        body {
-            background-color: white;
-        }
-    </style>
+    <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
     <h1>Tasmota Controller</h1>
+    <div class="box">
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
             <div class="msg"><strong>{{ category }}:</strong> {{ message }}</div>
         {% endfor %}
     {% endwith %}
    {% block content %}{% endblock %}
+    </div>
 </body>
 </html>

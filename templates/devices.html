@@ -1,6 +1,6 @@
 {% extends 'index.html' %}
 {% block content %}
- <a href="/">Control Devices</a>
+<p class="devices-btn"><a href="{{url_for('index')}}">Control Devices</a></p>
 {% if devices %}
 <table>
         <thead>
@@ -33,14 +33,14 @@
 
     <h3>Add Devices</h3>
     <form name="add" action="{{ url_for('add_device') }}" method="post">
-        <label>Location</label>
-        <input name="location" type="text" label="Location" required><p></p>
-        <label>Username</label>
-        <input name="username" type="text" label="User" placeholder="admin" value="admin"><p></p>
-        <label>Password (leave blank if none)</label>
-        <input name="password" type="text" label="Password" ><p></p>
+        <label>Location</label> <br>
+        <input name="location" type="text" label="Location" required> <br>
+        <label>Username</label> <br>
+        <input name="username" type="text" label="User" placeholder="admin" value="admin"> <br>
+        <label>Password (leave blank if none)</label> <br>
+        <input name="password" type="text" label="Password"> <br>
         <label>Replace if exists</label>
-        <input name="replace" type="checkbox" value=""><p></p>
+        <input name="replace" type="checkbox" value=""> <br>
         <button>Save Device</button>
     </form>
 {% endblock %}
