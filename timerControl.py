@@ -4,8 +4,11 @@ import json
 def getTime(location, username, password):
     baseURL = f"http://{location}/cm?cmnd=Time" 
     r = loginFlow(baseURL, "http", username, password)
-    time = r.json()["Time"]
-    return time
+    if not isinstance(timers, str):
+        time = r.json()["Time"]
+        return time
+    else:
+        return ""
 
 def getTimers(location, username, password):
     baseURL = f"http://{location}/cm?cmnd=Timers" 
@@ -24,7 +27,10 @@ def modifyTimer(location, username, password, index, param = ""):
         param = ""
     baseURL = f"http://{location}/cm?cmnd=Timer{index} {param}" 
     r = loginFlow(baseURL, "http", username, password)
-    return r.json()
+    if not isinstance(r, str):
+        return r.json()
+    else:
+        return {}
 
 # Mode 1, sunrise, Mode 2 sunset, configure timezone and location!
 # Time acts as an offset when [1,2] set
