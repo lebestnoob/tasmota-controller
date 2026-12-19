@@ -7,7 +7,7 @@ My smart switches are in a network inaccessible to the LAN. I could run homeassi
 
 ## Usage
 
-There is no precompiled package available at the moment. This is currently a proof of concept. To run it, clone the repo, run `pip install -r requirements.txt` and `py main.py`.
+There is no precompiled package available at the moment. This is currently a proof of concept. To run it, clone the repo, run `pip install -r requirements.txt` and `flask run` for the developer environment.
 
 On the first start, it'll ask you to add a device. Follow its instructions. At the moment, it can query power statistics and its current state.
 
