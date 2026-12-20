@@ -251,7 +251,7 @@ def delete_device():
     location = request.form.get("location", "").strip()
     con = get_db()
     row = con.execute("DELETE FROM device WHERE location=?", (location,))
-    row = con.execute("DELETE FROM scheduledTasks WHERE location=?", (location,))
+    row2 = con.execute("DELETE FROM scheduledTasks WHERE location=?", (location,))
     con.commit()
     con.close()
 
