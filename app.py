@@ -5,6 +5,7 @@ from getDeviceStats import getDeviceStats
 from togglePower import togglePower, changeState
 from timerControl import getTimers, modifyTimer
 from getWeather import getWeather
+from customCommand import customCommand
 from db import get_db, scheduled_db
 import urllib.parse, requests, sqlite3
 from cryptography.fernet import Fernet
@@ -155,8 +156,12 @@ def timer_device():
         return redirect(url_for("devices"))
 
     state = timers.pop("Timers", None)
+    if state == "OFF":
+        toggle = "ON"
+    else:
+        toggle = "OFF"
 
-    return render_template('timers.html', state=state, timers=timers, location=location)
+    return render_template('timers.html', state=state, toggle=toggle, timers=timers, location=location)
 
 @app.get("/devices/modify_timer")
 def modify_timer_prev():
@@ -179,29 +184,45 @@ def modify_timer_prev():
 @app.post("/devices/modify_timer")
 def modify_timer():
     location = request.form.get("location", "").strip()
-    timer = request.form.get("selection", "").strip()
+    timer = request.form.get("selection", "").strip() or ""
+    globalTimer = request.form.get("globalTimer", "").strip() or ""
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
     con.close()
 
-    data = request.form.to_dict()
+    if timer:
+        data = request.form.to_dict()
 
-    precipitation = data.pop("precipitation", None) or ""
-    timezone = data.pop("TZ", None) or ""
+        precipitation = data.pop("precipitation", None) or ""
+        timezone = data.pop("TZ", None) or ""
 
-    if precipitation or timezone:
-        con = scheduled_db()
-        con.execute("INSERT OR REPLACE INTO scheduledTasks VALUES(?, ?, ?, ?)", (location, precipitation, timezone, timer))
-        flash(f"Saved scheduled information for {location}.", "success")
-        con.commit()
-        con.close()
+        if precipitation or timezone:
+            con = scheduled_db()
+            con.execute("INSERT OR REPLACE INTO scheduledTasks VALUES(?, ?, ?, ?)", (location, precipitation, timezone, timer))
+            flash(f"Saved scheduled information for {location}.", "success")
+            con.commit()
+            con.close()
 
-    del data["location"]
-    del data["selection"]
+        del data["location"]
+        del data["selection"]
 
-    selection = modifyTimer(row["location"], row["username"] or "", row["password"] or "", timer[5:], json.dumps(data))
+        selection = modifyTimer(row["location"], row["username"] or "", row["password"] or "", timer[5:], json.dumps(data))
+    elif globalTimer:
+        r = customCommand(row["location"], row["username"], row["password"], "Timers " + globalTimer)
 
     return redirect(url_for("timer_device") + "?location="+location)
+
+@app.route("/devices/cmnd", methods=["POST"])
+def custom_cmnd():
+    location = request.form.get("location", "").strip()
+    cmnd = request.form.get("cmnd", "").strip()
+    con = get_db()
+    row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
+    con.close()
+
+    r = customCommand(row["location"], row["username"], row["password"], cmnd)
+
+    return jsonify(r)
 
 @app.route("/devices/add", methods=["POST"])
 def add_device():

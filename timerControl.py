@@ -4,8 +4,8 @@ import json
 def getTime(location, username, password):
     baseURL = f"http://{location}/cm?cmnd=Time" 
     r = loginFlow(baseURL, "http", username, password)
-    if not isinstance(timers, str):
-        time = r.json()["Time"]
+    if not isinstance(r, str):
+        r = r.json()["Time"]
         return time
     else:
         return ""
@@ -15,6 +15,7 @@ def getTimers(location, username, password):
     timers = loginFlow(baseURL, "http", username, password)
     if not isinstance(timers, str):
         return timers.json()
+        
     else:
         return {}
 

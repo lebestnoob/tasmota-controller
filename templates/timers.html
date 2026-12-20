@@ -2,7 +2,12 @@
 {% block content %}
 <p class="devices-btn"><a href="{{url_for('devices')}}">Manage Devices</a></p>
 {% if timers %}
-<h2>Timer {{ state }}</h2>
+<h2>Timers {{ state }}</h2>
+<form name="toggle" action="{{ url_for('modify_timer') }}" method="post">
+    <input type="hidden" name="location" value="{{ location }}">
+    <input type="hidden" name="globalTimer" value="{{ toggle }}">
+    <button>Toggle</button>
+</form>
 {% for key, value in timers.items() %}
 <h3>{{ key }}</h3>
 <table>
