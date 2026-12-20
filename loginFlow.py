@@ -1,7 +1,11 @@
-import sys
+import sys, os
 import requests
 from urllib.parse import urlsplit
-from http.client import RemoteDisconnected
+from cryptography.fernet import Fernet
+from config import CRYPTO_KEY
+
+cipher = CRYPTO_KEY or os.getenv('CRYPTO_KEY') 
+fernet = Fernet(cipher.encode())
 
 def makeRequest(location, method, username, password):
     url = urlsplit(location)
@@ -23,8 +27,9 @@ def makeRequest(location, method, username, password):
         r = "REQUEST_ERROR"
     return r
 
-def loginFlow(location, method, username, password):
+def loginFlow(location, method, username, passw):
     url = urlsplit(location)
+    password = fernet.decrypt(passw).decode()
     r = makeRequest(location, method, username, password)
 
     if isinstance(r, str):

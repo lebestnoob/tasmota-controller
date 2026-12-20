@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template, request, flash, redirect, url_for, jsonify
 from flask_apscheduler import APScheduler
 from getDeviceStats import getDeviceStats
@@ -6,6 +7,7 @@ from timerControl import getTimers, modifyTimer
 from getWeather import getWeather
 from db import get_db, scheduled_db
 import urllib.parse, requests, sqlite3
+from cryptography.fernet import Fernet
 import json
 
 class Config:
@@ -15,7 +17,16 @@ app = Flask(__name__)
 
     
 app.config.from_object(Config())
-app.secret_key = "change-this"
+app.config.from_pyfile('config.py') 
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+cipher = app.config['CRYPTO_KEY'] or os.getenv('CRYPTO_KEY')
+
+
+if not app.secret_key:
+    raise ValueError("No SECRET_KEY has been set! Run 'flask secret-key' to generate one.")
+
+if not cipher:
+    raise ValueError("No CRYPTO_KEY has been set! Run 'flask crypto-key' to generate one.")
 
 scheduler = APScheduler()
 scheduler.init_app(app)
@@ -54,6 +65,15 @@ def weather():
             modifyTimer(row["location"], row2["username"], row2["password"], row["timer"][5:], '{ "Enable": 0 }')
             changeState(row["location"], row2["username"], row2["password"], "OFF")
             print('Weather event detected today!')
+
+@app.cli.command("secret-key")
+def secretkey():
+    import secrets
+    print(secrets.token_hex())
+
+@app.cli.command("crypto-key")
+def cryptokey():
+    print(Fernet.generate_key().decode())
 
 @app.route("/")
 def index():
@@ -189,8 +209,11 @@ def modify_timer():
 def add_device():
     location = request.form.get("location", "").strip()
     username = request.form.get("username", "").strip()
-    password = request.form.get("password", "").strip()
+    passw = request.form.get("password", "").strip()
     replace = request.form.get("replace") == "on"
+    
+    fernet = Fernet(cipher.encode())
+    password = fernet.encrypt(passw.encode())
 
     if not location:
         flash("Please enter a valid location.", "error")
