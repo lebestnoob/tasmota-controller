@@ -15,12 +15,10 @@ class Config:
 
 app = Flask(__name__)
 
-    
 app.config.from_object(Config())
 app.config.from_pyfile('config.py') 
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 cipher = app.config['CRYPTO_KEY'] or os.getenv('CRYPTO_KEY')
-
 
 if not app.secret_key:
     raise ValueError("No SECRET_KEY has been set! Run 'flask secret-key' to generate one.")
@@ -221,12 +219,14 @@ def add_device():
     
     try:
         r = requests.get(f"http://{location}", timeout=3)
-        if r.status_code == 401 and not password:
+        if r.status_code == 401 and not passw:
             flash("Authentication is required, please enter credentials.")
             return redirect(url_for("devices"))
-        r = requests.get(f"http://{username}:{password}@{location}", timeout=3)
-        if r.status_code == 401 and password:
+        r = requests.get(f"http://{username}:{passw}@{location}", timeout=3)
+        if r.status_code == 401 and passw:
             flash("Invalid credentials were provided.")
+        # Enable HTTP API
+        r = requests.get(f"http://{username}:{passw}@{location}/cs?c2=0&c1=SO128%201", timeout=3, headers={'Referer': f"http://{location}/cs?"})
     except requests.exceptions.ConnectionError as e:
         flash(f"Could not reach http://{location}: {e}", "error")
 

@@ -11,9 +11,6 @@ There is no precompiled package available at the moment. This is currently a pro
 
 Before running, generate a random secret and crypto key. Run `flask secret-key` and replace the value of `SECRET_KEY` in `config.py` or set it as an environmental variable. Do the same for the crypto key by running `flask crypto-key` and set its value in `CRYPTO_KEY`.
 
-
-import secrets; print(secrets.token_hex())
-
 On the first start, it'll ask you to add a device. Follow its instructions. At the moment, it can query power statistics and its current state.
 
 ## Future Plans
@@ -24,11 +21,10 @@ On the first start, it'll ask you to add a device. Follow its instructions. At t
 
 ## Notes
 * This software has been written to target single switched power-metering capablefernet outlets
-* Enabling HTTP API is preferred, but optional
+* Adding a device will automatically enable the HTTP API
 * Statistics are not tracked at the moment
-* Tested with Tasmota 16.0.0
+* Tested with Tasmota 16.0.0 on ESP8266 based switches
 
 ## Timers
-* HTTP API must be enabled
 * The device must be properly configured with the local time zone
 * The timer functionality must be enabled beforehand. 
