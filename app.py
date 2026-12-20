@@ -107,7 +107,7 @@ def index():
 
 @app.route("/devices/toggle", methods=["POST"])
 def toggle_device():
-    location = request.form.get("location", "").strip()
+    location = (request.form.get("location", "") or "").strip()
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device where location=?", (location,)).fetchone()
     con.close()
@@ -141,7 +141,7 @@ def devices():
 
 @app.route("/devices/timers")
 def timer_device():
-    location = request.args.get("location").strip()
+    location = (request.args.get("location") or "").strip()
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device where location=?", (location,)).fetchone()
     con.close()
@@ -165,8 +165,8 @@ def timer_device():
 
 @app.get("/devices/modify_timer")
 def modify_timer_prev():
-    location = request.args.get("location").strip()
-    timer = request.args.get("timer").strip()
+    location = (request.args.get("location") or "").strip()
+    timer = (request.args.get("timer") or "").strip()
     
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
@@ -183,9 +183,9 @@ def modify_timer_prev():
 
 @app.post("/devices/modify_timer")
 def modify_timer():
-    location = request.form.get("location", "").strip()
-    timer = request.form.get("selection", "").strip() or ""
-    globalTimer = request.form.get("globalTimer", "").strip() or ""
+    location = (request.form.get("location", "") or "").strip()
+    timer = (request.form.get("selection", "") or "").strip()
+    globalTimer = (request.form.get("globalTimer", "") or "").strip()
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
     con.close()
@@ -214,8 +214,8 @@ def modify_timer():
 
 @app.route("/devices/cmnd", methods=["POST"])
 def custom_cmnd():
-    location = request.form.get("location", "").strip()
-    cmnd = request.form.get("cmnd", "").strip()
+    location = (request.form.get("location", "") or "").strip()
+    cmnd = (request.form.get("cmnd", "") or "").strip()
     con = get_db()
     row = con.execute("SELECT location, username, password FROM device WHERE location=?", (location,)).fetchone()
     con.close()
@@ -226,9 +226,9 @@ def custom_cmnd():
 
 @app.route("/devices/add", methods=["POST"])
 def add_device():
-    location = request.form.get("location", "").strip()
-    username = request.form.get("username", "").strip()
-    passw = request.form.get("password", "").strip()
+    location = (request.form.get("location", "") or "").strip()
+    username = (request.form.get("username", "") or "").strip()
+    passw = (request.form.get("password", "") or "").strip()
     replace = request.form.get("replace") == "on"
     
     fernet = Fernet(cipher.encode())
@@ -269,7 +269,7 @@ def add_device():
 
 @app.route("/devices/delete", methods=["POST"])
 def delete_device():
-    location = request.form.get("location", "").strip()
+    location = (request.form.get("location", "") or "").strip()
     con = get_db()
     row = con.execute("DELETE FROM device WHERE location=?", (location,))
     row2 = con.execute("DELETE FROM scheduledTasks WHERE location=?", (location,))
