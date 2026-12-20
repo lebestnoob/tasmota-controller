@@ -15,7 +15,6 @@ On the first start, it'll ask you to add a device. Follow its instructions. At t
 
 ## Future Plans
 * Connectivity checks & proper handling of network errors (it works, but definitely not implemented correctly)
-* Enable HTTP API automatically when device is added
 * Weather integration (Partial)
 * Energy Statistics (Unlikely)
 
