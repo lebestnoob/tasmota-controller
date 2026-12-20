@@ -7,22 +7,24 @@ My smart switches are in a network inaccessible to the LAN. I could run homeassi
 
 ## Usage
 
-There is no precompiled package available at the moment. This is currently a proof of concept. To run it, clone the repo, run `pip install -r requirements.txt` and `flask run` for the developer environment.
+There is no precompiled package available at the moment. This is currently a proof of concept. To run it, clone the repo, run `pip install -r requirements.txt`.
 
 Before running, generate a random secret and crypto key. Run `flask secret-key` and replace the value of `SECRET_KEY` in `config.py` or set it as an environmental variable. Do the same for the crypto key by running `flask crypto-key` and set its value in `CRYPTO_KEY`.
 
-On the first start, it'll ask you to add a device. Follow its instructions. At the moment, it can query power statistics and its current state.
+Run the server with `gunicorn 'app:app'`. 
+
+On the first start, you'll have to add a device. Follow its instructions. At the moment, it can query power statistics and its current state.
 
 ## Future Plans
-* Connectivity checks & proper handling of network errors (it works, but definitely not implemented correctly)
+* Proper handling of network errors (it works, but definitely not implemented correctly)
 * Weather integration (Partial)
 * Energy Statistics (Unlikely)
 
 ## Notes
-* This software has been written to target single switched power-metering capablefernet outlets
+* This software has been written to target single switched power-metering capable outlets
 * Adding a device will automatically enable the HTTP API
 * Statistics are not tracked at the moment
-* Tested with Tasmota 16.0.0 on ESP8266 based switches
+* Tested with Tasmota >=16.0.0 on ESP8266 based switches
 
 ## Timers
 * The device must be properly configured with the local time zone
