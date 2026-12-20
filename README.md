@@ -26,4 +26,3 @@ On the first start, it'll ask you to add a device. Follow its instructions. At t
 
 ## Timers
 * The device must be properly configured with the local time zone
-* The timer functionality must be enabled beforehand. 
